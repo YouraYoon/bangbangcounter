@@ -66,7 +66,6 @@
     btnNextNow: document.getElementById('btnNextNow'),
     btnAddMinute: document.getElementById('btnAddMinute'),
     btnReset: document.getElementById('btnReset'),
-    nextUpNames: document.getElementById('nextUpNames'),
     nextUpQueueCount: document.getElementById('nextUpQueueCount'),
 
     reservationForm: document.getElementById('reservationForm'),
@@ -468,11 +467,8 @@
       && !state.autoLoopActive;
 
     if (state.queue.length > 0) {
-      const next = state.queue[0];
-      el.nextUpNames.textContent = next.names.join(', ');
       el.nextUpQueueCount.textContent = `대기 ${state.queue.length}팀 (${state.queue.reduce((s, g) => s + g.names.length, 0)}명)`;
     } else {
-      el.nextUpNames.textContent = '대기 중인 다음 예약자가 없습니다';
       el.nextUpQueueCount.textContent = '대기 0팀';
     }
   }

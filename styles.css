@@ -260,11 +260,10 @@ button:disabled {
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-md);
-  padding: 22px 26px;
+  padding: 20px 24px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
   min-height: 0;
   position: relative;
   overflow: hidden;
@@ -399,22 +398,21 @@ button:disabled {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  flex: 1;
-  min-height: 0;
+  gap: 8px;
+  flex: 0 0 auto;
 }
 
 .timer-ring-wrap {
   position: relative;
-  width: min(295px, 34vh);
-  height: min(295px, 34vh);
+  width: min(230px, 27vh);
+  height: min(230px, 27vh);
   display: grid;
   place-items: center;
 }
 
 .workspace.display-mode .timer-ring-wrap {
-  width: min(380px, 44vh);
-  height: min(380px, 44vh);
+  width: min(300px, 34vh);
+  height: min(300px, 34vh);
 }
 
 .timer-svg {
@@ -465,7 +463,7 @@ button:disabled {
 }
 
 .timer-digits {
-  font-size: clamp(54px, 7vh, 82px);
+  font-size: clamp(46px, 5.8vh, 66px);
   font-weight: 900;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.03em;
@@ -474,7 +472,7 @@ button:disabled {
 }
 
 .workspace.display-mode .timer-digits {
-  font-size: clamp(78px, 10vh, 118px);
+  font-size: clamp(64px, 8vh, 92px);
 }
 
 .stage-panel.state-urgent .timer-digits {
@@ -529,7 +527,35 @@ button:disabled {
   background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
   border: 1.5px solid #e2e8f0;
   border-radius: 18px;
-  padding: 14px 16px;
+  padding: 13px 16px;
+  flex-shrink: 0;
+}
+
+/* Scrollable Waiting Queue Section (Below Current Riders) */
+.stage-queue-box {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #fffdf8;
+  border: 1.5px solid #e9e2d4;
+  border-radius: 18px;
+  padding: 13px 16px;
+  overflow: hidden;
+}
+
+.stage-queue-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+  flex-shrink: 0;
+}
+
+.compact-tabs {
+  margin-bottom: 0 !important;
+  min-width: 220px;
 }
 
 .section-header-row {
@@ -641,18 +667,29 @@ button:disabled {
   color: #94a3b8;
 }
 
-/* Primary Controls */
-.controls-row {
+/* Right-Top Controls Card */
+.controls-card {
   display: flex;
-  align-items: center;
-  gap: 9px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.controls-primary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.controls-sub-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
 }
 
 .btn-auto {
-  flex: 1.15;
-  min-width: 145px;
-  padding: 15px 18px;
+  width: 100%;
+  padding: 15px 14px;
   border-radius: 16px;
   font-size: 16.5px;
   font-weight: 900;
@@ -681,9 +718,8 @@ button:disabled {
 }
 
 .btn-primary {
-  flex: 1.15;
-  min-width: 155px;
-  padding: 15px 18px;
+  width: 100%;
+  padding: 15px 14px;
   border-radius: 16px;
   font-size: 16px;
   font-weight: 800;
@@ -1464,8 +1500,9 @@ button:disabled {
   .stage-panel {
     padding: 18px;
   }
-  .queue-card {
-    min-height: 300px;
+  .stage-queue-box {
+    min-height: 280px;
+    max-height: 460px;
   }
   .setting-row {
     grid-template-columns: 1fr;
