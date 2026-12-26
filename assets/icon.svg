@@ -1,0 +1,31 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgGrad" x1="120" y1="80" x2="904" y2="944" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="55%" stop-color="#0EA5E9"/>
+      <stop offset="100%" stop-color="#4F46E5"/>
+    </linearGradient>
+    <linearGradient id="matGrad" x1="220" y1="640" x2="804" y2="780" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+  <rect x="48" y="48" width="928" height="928" rx="220" fill="url(#bgGrad)"/>
+  <circle cx="512" cy="496" r="340" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="28"/>
+  <path d="M512 156 A340 340 0 1 1 218 666" stroke="#FEF08A" stroke-width="28" stroke-linecap="round"/>
+
+  <!-- Happy Jumping Child Silhouette -->
+  <circle cx="512" cy="306" r="64" fill="#FEF08A"/>
+  <path d="M372 440 C414 378 462 360 512 360 C562 360 610 378 652 440" stroke="#FFFFFF" stroke-width="46" stroke-linecap="round"/>
+  <path d="M512 372 L512 518" stroke="#FFFFFF" stroke-width="52" stroke-linecap="round"/>
+  <path d="M512 512 L426 606 M512 512 L598 606" stroke="#FFFFFF" stroke-width="44" stroke-linecap="round"/>
+
+  <!-- Trampoline -->
+  <ellipse cx="512" cy="706" rx="296" ry="74" fill="#FFFFFF"/>
+  <ellipse cx="512" cy="702" rx="236" ry="48" fill="url(#matGrad)"/>
+  <path d="M276 742 L238 846 M748 742 L786 846 M512 776 L512 856" stroke="#E0F2FE" stroke-width="38" stroke-linecap="round"/>
+
+  <!-- 5m Badge -->
+  <rect x="650" y="160" width="194" height="106" rx="53" fill="#10B981" stroke="#FFFFFF" stroke-width="14"/>
+  <text x="747" y="232" text-anchor="middle" fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="60" font-weight="900">5분</text>
+</svg>

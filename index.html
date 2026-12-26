@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0EA5E9" />
+  <meta name="description" content="방방이(트램플린) 어린이 5명 5분 자동 교대 카운터 및 한국어 음성 호명 웹앱" />
+  <title>방방이 카운터</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/icon.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+            <circle cx="16" cy="9" r="3.6" fill="#FEF08A" />
+            <path d="M11 16.5C12.5 14 14.3 13 16 13C17.7 13 19.5 14 21 16.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" />
+            <ellipse cx="16" cy="22.5" rx="11.5" ry="3.6" fill="#FFFFFF" fill-opacity="0.95" />
+            <path d="M7 24L5.5 28M25 24L26.5 28M16 26V28.5" stroke="#E0F2FE" stroke-width="2.4" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1 class="brand-title">방방이 카운터</h1>
+            <span class="rule-pill-btn" style="cursor: default;">
+              <span id="headerRuleSummary">5명 · 5분</span>
+            </span>
+          </div>
+          <div class="brand-subtitle">어린이 트램플린 자동 교대 &amp; 한글 음성 호명</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="header-volume-bar" title="알림음 및 음성 음량 조절">
+          <button class="volume-mute-btn" id="btnMuteToggle" type="button" aria-label="음소거 전환">🔊</button>
+          <input
+            class="header-volume-slider"
+            id="headerVolumeSlider"
+            type="range"
+            min="0"
+            max="1"
+            step="0.05"
+            value="1"
+            aria-label="상단 음량 조절"
+          />
+          <span class="header-volume-pct" id="headerVolumePct">100%</span>
+        </div>
+        <button class="chip-btn" id="btnSoundTest" type="button" title="기본 알람음 바로 재생 / 정지">
+          🎵 소리 테스트
+        </button>
+        <button class="chip-btn" id="btnDisplayMode" type="button" title="타이머와 탑승자 이름만 크게 보기">
+          📺 전광판 모드
+        </button>
+        <button class="chip-btn" id="btnFullscreen" type="button" title="전체 화면 전환">
+          ⛶ 전체화면
+        </button>
+        <button class="chip-btn admin-btn" id="btnOpenSettings" type="button" title="관리자 설정: 인원, 시간, 음성 및 멘트 변경">
+          ⚙️ 관리자 설정
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace" id="workspace">
+      <!-- Left Main Stage -->
+      <section class="stage-panel state-idle" id="stagePanel">
+        <div class="stage-top">
+          <div class="stage-top-left">
+            <div class="status-pill" id="statusPill">
+              <span class="status-dot"></span>
+              <span id="statusText">대기 중</span>
+            </div>
+            <div class="auto-loop-badge hidden" id="autoLoopBadge">🔁 자동 루프 실행 중</div>
+          </div>
+          <div class="round-badge" id="roundBadge">준비 · 제 1회차</div>
+        </div>
+
+        <div class="timer-hero">
+          <div class="timer-ring-wrap">
+            <svg class="timer-svg" viewBox="0 0 240 240">
+              <circle class="timer-track" cx="120" cy="120" r="106" />
+              <circle class="timer-progress" id="timerProgress" cx="120" cy="120" r="106" />
+            </svg>
+            <div class="timer-center">
+              <div class="timer-digits" id="timerDigits">05:00</div>
+              <div class="timer-subtext" id="timerSubtext">예약자를 입력해 주세요</div>
+            </div>
+          </div>
+
+          <div class="announcement-banner" id="announcementBanner" role="status" aria-live="polite">
+            <span id="announcementText"></span>
+          </div>
+        </div>
+
+        <!-- Current Riders -->
+        <div class="current-riders-box">
+          <div class="section-header-row">
+            <div class="section-label">
+              🎪 현재 방방이 탑승 어린이
+            </div>
+            <div class="section-label" id="currentCountLabel" style="color: var(--primary-dark);">0 / 5명</div>
+          </div>
+          <div class="riders-grid" id="currentRidersGrid"></div>
+        </div>
+
+        <!-- Main Controls -->
+        <div class="controls-row">
+          <button class="btn-auto" id="btnAutoLoop" type="button" title="5분 타이머 → 알림 음원 → 이름 2회 호명 → 다시 5분 무한 반복">
+            🔁 자동
+          </button>
+          <button class="btn-primary" id="btnMainAction" type="button">
+            ▶ 5분 시작
+          </button>
+          <button class="btn-secondary btn-accent" id="btnReannounce" type="button" title="현재 탑승자 이름 다시 부르기">
+            📢 다시 부르기
+          </button>
+          <button class="btn-secondary" id="btnNextNow" type="button" title="현재 회차를 종료하고 다음 팀으로 바로 교대">
+            ⏭ 바로 교대
+          </button>
+          <button class="btn-secondary" id="btnAddMinute" type="button" title="남은 시간 1분 추가">
+            +1분
+          </button>
+          <button class="btn-secondary btn-danger-soft" id="btnReset" type="button" title="카운터와 예약 대기열 모두 초기화">
+            ↺ 초기화
+          </button>
+        </div>
+
+        <!-- Next Group Preview -->
+        <div class="next-up-strip">
+          <div class="next-up-left">
+            <span class="next-badge">다음 순서</span>
+            <span class="next-names" id="nextUpNames">대기 중인 다음 예약자가 없습니다</span>
+          </div>
+          <span class="next-count" id="nextUpQueueCount">대기 0팀</span>
+        </div>
+      </section>
+
+      <!-- Right Side Panel -->
+      <aside class="side-panel">
+        <!-- Step 1: Korean Name Reservation Input -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">✏️ 1단계 · 예약자 이름 입력 (<span id="formCapacityLabel">5명</span>)</h2>
+            <button class="mode-toggle-btn" id="btnToggleInputMode" type="button">⚡ 한 번에 입력</button>
+          </div>
+
+          <form id="reservationForm" autocomplete="off">
+            <!-- Individual Slots Mode -->
+            <div id="slotInputsContainer">
+              <div class="slots-grid" id="slotsGrid"></div>
+              <div class="helper-hint" id="slotHelperHint">한글 이름 입력 후 Enter로 다음 칸 이동 · 정원 미만도 등록 가능</div>
+            </div>
+
+            <!-- Bulk Paste Mode -->
+            <div id="bulkInputContainer" class="hidden">
+              <textarea
+                id="bulkNamesInput"
+                class="bulk-input-area"
+                placeholder="쉼표(,) 또는 줄바꿈으로 한글 이름을 입력하세요.&#10;예: 김민준, 이서연, 박도윤, 최하윤, 정시우&#10;(설정한 정원보다 많으면 자동으로 여러 팀으로 분할 등록됩니다)"
+              ></textarea>
+              <div class="helper-hint" id="bulkHelperHint">설정 인원(5명) 단위로 자동 팀 분할 등록</div>
+            </div>
+
+            <div class="form-actions">
+              <button class="btn-register" id="btnAddQueue" type="submit">+ 예약 대기열 등록</button>
+              <button class="btn-clear-form" id="btnClearForm" type="button">비우기</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Waiting Queue & History -->
+        <section class="card queue-card">
+          <div class="tabs-row">
+            <button class="tab-btn active" id="tabQueue" type="button">대기열 (<span id="queueTabCount">0</span>)</button>
+            <button class="tab-btn" id="tabHistory" type="button">완료 기록 (<span id="historyTabCount">0</span>)</button>
+          </div>
+
+          <div class="queue-list" id="queueList"></div>
+          <div class="queue-list hidden" id="historyList"></div>
+
+          <div class="history-footer hidden" id="historyFooter">
+            <button class="chip-btn" id="btnClearHistory" type="button" style="font-size: 12px; padding: 6px 12px;">
+              🗑️ 완료 기록 비우기
+            </button>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Admin Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="settingsModalTitle">⚙️ 관리자 설정</h3>
+        <button class="modal-close" id="btnCloseSettings" type="button" aria-label="닫기">✕</button>
+      </div>
+
+      <!-- Core Admin Controls: Capacity & Duration -->
+      <div class="admin-highlight-box">
+        <div class="admin-box-title">📋 운영 기준 설정 (인원 · 이용 시간)</div>
+
+        <div class="setting-row">
+          <div class="setting-group">
+            <label class="setting-label" for="settingMaxPlayers">1회 탑승 인원 (1~20명)</label>
+            <div class="stepper-control">
+              <button class="stepper-btn" id="btnPlayersMinus" type="button" aria-label="인원 감소">−</button>
+              <input class="setting-input" id="settingMaxPlayers" type="number" min="1" max="20" step="1" style="text-align: center;" />
+              <button class="stepper-btn" id="btnPlayersPlus" type="button" aria-label="인원 증가">+</button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <span class="setting-label">1회 이용 시간</span>
+            <div class="time-split-inputs">
+              <input class="setting-input" id="settingMinutes" type="number" min="0" max="60" step="1" style="text-align: center;" aria-label="분" />
+              <span class="time-unit">분</span>
+              <input class="setting-input" id="settingSeconds" type="number" min="0" max="59" step="5" style="text-align: center;" aria-label="초" />
+              <span class="time-unit">초</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <span class="setting-label">빠른 인원 프리셋</span>
+          <div class="preset-row">
+            <button class="preset-btn player-preset" type="button" data-players="3">3명</button>
+            <button class="preset-btn player-preset" type="button" data-players="5">5명 (기본)</button>
+            <button class="preset-btn player-preset" type="button" data-players="6">6명</button>
+            <button class="preset-btn player-preset" type="button" data-players="8">8명</button>
+            <button class="preset-btn player-preset" type="button" data-players="10">10명</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <span class="setting-label">빠른 시간 프리셋</span>
+          <div class="preset-row">
+            <button class="preset-btn time-preset" type="button" data-seconds="300">5분 (기본)</button>
+            <button class="preset-btn time-preset" type="button" data-seconds="180">3분</button>
+            <button class="preset-btn time-preset" type="button" data-seconds="420">7분</button>
+            <button class="preset-btn time-preset" type="button" data-seconds="600">10분</button>
+            <button class="preset-btn time-preset" type="button" data-seconds="60">1분</button>
+            <button class="preset-btn time-preset" type="button" data-seconds="10">10초 (테스트)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-group">
+          <label class="setting-label" for="settingSoundStyle">기본 알림 음원</label>
+          <select class="setting-select" id="settingSoundStyle">
+            <option value="custom_mp3">기본 알림 멜로디 (첨부 음원 · 10초)</option>
+            <option value="chime">큰 알람 차임벨</option>
+            <option value="bell">강한 딩동 종소리</option>
+            <option value="whistle">체육관 호루라기 알람</option>
+          </select>
+        </div>
+        <div class="setting-group">
+          <label class="setting-label" for="settingVoice">한국어 음성 선택</label>
+          <select class="setting-select" id="settingVoice">
+            <option value="">브라우저 기본 한국어 음성</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-group">
+          <label class="setting-label" for="settingVolume">
+            <span>알림 음량</span>
+            <span id="volumeValueLabel">100%</span>
+          </label>
+          <input id="settingVolume" type="range" min="0" max="1" step="0.05" />
+        </div>
+        <div class="setting-group">
+          <label class="setting-label" for="settingRate">
+            <span>호명 속도</span>
+            <span id="rateValueLabel">1.00x</span>
+          </label>
+          <input id="settingRate" type="range" min="0.7" max="1.35" step="0.05" />
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <label class="setting-label" for="settingStartTemplate">시작 호명 멘트 ({names} 자리에 이름 삽입)</label>
+        <input class="setting-input" id="settingStartTemplate" type="text" />
+      </div>
+
+      <div class="setting-group">
+        <label class="setting-label" for="settingEndPhrase">종료 멘트 (비워두면 종료음만 재생)</label>
+        <input class="setting-input" id="settingEndPhrase" type="text" />
+      </div>
+
+      <div class="toggle-line">
+        <span>타이머 종료 후 알림 + 이름 2회 호명이 끝나면 자동으로 다음 회차 시작</span>
+        <input id="settingAutoStartNext" type="checkbox" />
+      </div>
+
+      <div class="toggle-line">
+        <span>종료 3초 전 카운트다운 알림음 (3, 2, 1)</span>
+        <input id="settingCountdownTicks" type="checkbox" />
+      </div>
+
+      <div class="setting-group" id="soundTestSection">
+        <span class="setting-label">🔊 소리 미리듣기</span>
+        <div class="sound-test-bar">
+          <button class="btn-secondary" id="btnTestAlarm" type="button">🎵 알림 음원</button>
+          <button class="btn-secondary btn-accent" id="btnTestVoice" type="button">📢 이름 2회 호명</button>
+          <button class="btn-secondary btn-danger-soft" id="btnTestStop" type="button">⏹ 소리 정지</button>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" id="btnResetSettings" type="button">기본값 복원</button>
+        <button class="btn-register btn-modal-save" id="btnSaveSettings" type="button">설정 저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Group Modal -->
+  <div class="modal-backdrop" id="editGroupModal" role="dialog" aria-modal="true" aria-labelledby="editGroupModalTitle">
+    <div class="modal-card" style="max-width: 460px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="editGroupModalTitle">✏️ 예약 팀 이름 수정</h3>
+        <button class="modal-close" id="btnCloseEditModal" type="button" aria-label="닫기">✕</button>
+      </div>
+      <div class="slots-grid" id="editSlotsGrid"></div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="btnCancelEdit" type="button">취소</button>
+        <button class="btn-register btn-modal-save" id="btnSaveEdit" type="button">수정 완료</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./sound.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
