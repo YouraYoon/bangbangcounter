@@ -1,5 +1,5 @@
 /**
- * Web Sound & Korean TTS Engine for 방방이 카운터
+ * Web Sound & Korean TTS Engine for 꿈꾸는 방방이
  * - Default Alarm: User-provided melody (./assets/alarm.mp3, ~10.5s) with live volume control
  * - Additional synthesized alarm presets (chime / bell / whistle) with DynamicsCompressor loudness boost
  * - Web Speech API optimized for Korean voices across Chrome, Safari, Edge, iOS, Android

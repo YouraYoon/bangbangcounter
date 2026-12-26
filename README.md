@@ -1,4 +1,4 @@
-# 🎪 방방이 카운터 (웹 버전)
+# 🎪 꿈꾸는 방방이 (웹 버전)
 
 어린이 트램플린(방방이) 운영을 위한 **인원·시간 맞춤 자동 교대 카운터 & 한글 음성 호명 웹앱**입니다.  
 별도 프로그램 설치 없이 GitHub Pages 등에 올려 **Mac, Windows, 태블릿, 스마트폰 브라우저**에서 바로 접속해 사용할 수 있습니다.
@@ -27,7 +27,7 @@
 ```bash
 git init
 git add .
-git commit -m "방방이 카운터 웹앱 초기 배포"
+git commit -m "꿈꾸는 방방이 웹앱 초기 배포"
 git branch -M main
 git remote add origin https://github.com/<본인계정>/<저장소이름>.git
 git push -u origin main

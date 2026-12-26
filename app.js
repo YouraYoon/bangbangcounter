@@ -440,13 +440,13 @@
     }
 
     if (state.status === 'running') {
-      document.title = `[${formatTime(clampedMs)}] 방방이 카운터`;
+      document.title = `[${formatTime(clampedMs)}] 꿈꾸는 방방이`;
     } else if (state.status === 'announcing') {
-      document.title = '[알림 중] 방방이 카운터';
+      document.title = '[알림 중] 꿈꾸는 방방이';
     } else if (state.status === 'paused') {
-      document.title = '[일시정지] 방방이 카운터';
+      document.title = '[일시정지] 꿈꾸는 방방이';
     } else {
-      document.title = '방방이 카운터';
+      document.title = '꿈꾸는 방방이';
     }
   }
 

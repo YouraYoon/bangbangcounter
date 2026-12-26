@@ -1,6 +1,6 @@
 {
-  "name": "방방이 카운터",
-  "short_name": "방방이 카운터",
+  "name": "꿈꾸는 방방이",
+  "short_name": "꿈꾸는 방방이",
   "description": "어린이 트램플린(방방이) 인원·시간 맞춤 자동 교대 카운터 및 한글 음성 호명 웹앱",
   "start_url": "./index.html",
   "display": "standalone",
