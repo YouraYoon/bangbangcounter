@@ -14,7 +14,6 @@
     volume: 1.0,
     rate: 1.0,
     startTemplate: '{names} 어린이, 방방이 입장해 주세요!',
-    endPhrase: '',
     autoStartNext: true,
     countdownTicks: true
   };
@@ -108,7 +107,6 @@
     settingRate: document.getElementById('settingRate'),
     rateValueLabel: document.getElementById('rateValueLabel'),
     settingStartTemplate: document.getElementById('settingStartTemplate'),
-    settingEndPhrase: document.getElementById('settingEndPhrase'),
     settingAutoStartNext: document.getElementById('settingAutoStartNext'),
     settingCountdownTicks: document.getElementById('settingCountdownTicks'),
     soundTestSection: document.getElementById('soundTestSection'),
@@ -220,7 +218,6 @@
         // One-time upgrade so previously saved browsers adopt the newly uploaded default alarm MP3
         if (!parsed.settings.migratedAlarmMp3) {
           state.settings.soundStyle = 'custom_mp3';
-          state.settings.endPhrase = '';
           state.settings.migratedAlarmMp3 = true;
         }
       }
@@ -750,15 +747,6 @@
     await window.soundEngine.playAlarmSound();
     if (seqId !== activeSequenceId) return false;
 
-    const endPhrase = (state.settings.endPhrase || '').trim();
-    if (endPhrase) {
-      showAnnouncementBanner(`📢 ${endPhrase}`);
-      await window.soundEngine.speak(endPhrase);
-      if (seqId !== activeSequenceId) return false;
-      await window.soundEngine.wait(300);
-      if (seqId !== activeSequenceId) return false;
-    }
-
     // 2. 알림 후 어린이 이름 2회 호명
     const speech = buildAnnouncementText(names);
 
@@ -1099,7 +1087,6 @@
     el.settingRate.value = String(state.settings.rate);
     el.rateValueLabel.textContent = `${state.settings.rate.toFixed(2)}x`;
     el.settingStartTemplate.value = state.settings.startTemplate;
-    el.settingEndPhrase.value = state.settings.endPhrase;
     el.settingAutoStartNext.checked = Boolean(state.settings.autoStartNext);
     el.settingCountdownTicks.checked = Boolean(state.settings.countdownTicks);
 
@@ -1133,7 +1120,6 @@
       volume: Number.isFinite(parseFloat(el.settingVolume.value)) ? parseFloat(el.settingVolume.value) : 1.0,
       rate: parseFloat(el.settingRate.value) || 1.0,
       startTemplate: el.settingStartTemplate.value.trim() || DEFAULT_SETTINGS.startTemplate,
-      endPhrase: el.settingEndPhrase.value.trim(),
       autoStartNext: el.settingAutoStartNext.checked,
       countdownTicks: el.settingCountdownTicks.checked
     };
