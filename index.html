@@ -145,15 +145,25 @@
         <!-- Step 1: Korean Name Reservation Input -->
         <section class="card">
           <div class="card-header">
-            <h2 class="card-title">✏️ 1단계 · 예약자 이름 입력 (<span id="formCapacityLabel">5명</span>)</h2>
-            <button class="mode-toggle-btn" id="btnToggleInputMode" type="button">⚡ 한 번에 입력</button>
+            <h2 class="card-title">✏️ 1단계 · 예약자 이름 입력</h2>
+            <button class="mode-toggle-btn" id="btnToggleInputMode" type="button">⚡ 여러 명 한 번에</button>
           </div>
 
           <form id="reservationForm" autocomplete="off">
-            <!-- Individual Slots Mode -->
-            <div id="slotInputsContainer">
-              <div class="slots-grid" id="slotsGrid"></div>
-              <div class="helper-hint" id="slotHelperHint">한글 이름 입력 후 Enter로 다음 칸 이동 · 정원 미만도 등록 가능</div>
+            <!-- Default 1-Person Large Input Mode -->
+            <div id="singleInputContainer">
+              <div class="single-input-wrap">
+                <span class="single-slot-badge" id="singleSlotBadge">1</span>
+                <input
+                  type="text"
+                  id="singleNameInput"
+                  class="single-name-input"
+                  placeholder="어린이 이름 입력"
+                  maxlength="40"
+                  lang="ko"
+                />
+              </div>
+              <div class="helper-hint" id="singleHelperHint">1명씩 이름 입력 후 Enter · 5명씩 자동으로 팀이 묶입니다</div>
             </div>
 
             <!-- Bulk Paste Mode -->
@@ -167,7 +177,7 @@
             </div>
 
             <div class="form-actions">
-              <button class="btn-register" id="btnAddQueue" type="submit">+ 예약 대기열 등록</button>
+              <button class="btn-register" id="btnAddQueue" type="submit">+ 예약 등록</button>
               <button class="btn-clear-form" id="btnClearForm" type="button">비우기</button>
             </div>
           </form>

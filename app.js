@@ -28,7 +28,7 @@
     history: [],        // Array<{ round, names: string[], finishedAt }>
     remainingMs: DEFAULT_SETTINGS.durationSec * 1000,
     endTimestamp: null,
-    inputMode: 'slots', // 'slots' | 'bulk'
+    inputMode: 'single', // 'single' | 'bulk'
     activeTab: 'queue', // 'queue' | 'history'
     displayMode: false,
     editingGroupId: null
@@ -47,7 +47,8 @@
     workspace: document.getElementById('workspace'),
     stagePanel: document.getElementById('stagePanel'),
     headerRuleSummary: document.getElementById('headerRuleSummary'),
-    formCapacityLabel: document.getElementById('formCapacityLabel'),
+    singleHelperHint: document.getElementById('singleHelperHint'),
+    singleSlotBadge: document.getElementById('singleSlotBadge'),
     bulkHelperHint: document.getElementById('bulkHelperHint'),
     statusText: document.getElementById('statusText'),
     autoLoopBadge: document.getElementById('autoLoopBadge'),
@@ -70,8 +71,8 @@
 
     reservationForm: document.getElementById('reservationForm'),
     btnToggleInputMode: document.getElementById('btnToggleInputMode'),
-    slotInputsContainer: document.getElementById('slotInputsContainer'),
-    slotsGrid: document.getElementById('slotsGrid'),
+    singleInputContainer: document.getElementById('singleInputContainer'),
+    singleNameInput: document.getElementById('singleNameInput'),
     bulkInputContainer: document.getElementById('bulkInputContainer'),
     bulkNamesInput: document.getElementById('bulkNamesInput'),
     btnClearForm: document.getElementById('btnClearForm'),
@@ -297,54 +298,24 @@
     setKeepAwake(false);
   }
 
-  function renderSlotInputs() {
-    const count = state.settings.maxPlayers;
-    const existingValues = Array.from(el.slotsGrid.querySelectorAll('input')).map((i) => i.value);
-    el.slotsGrid.innerHTML = '';
+  function renderInputAreaMeta() {
+    const max = state.settings.maxPlayers;
+    const lastGroup = state.queue.length > 0 ? state.queue[state.queue.length - 1] : null;
+    const fillingCount = lastGroup && lastGroup.names.length < max ? lastGroup.names.length : 0;
+    const nextSlotNum = fillingCount + 1;
 
-    for (let i = 0; i < count; i += 1) {
-      const wrap = document.createElement('div');
-      wrap.className = 'slot-input-wrap';
-      if (count % 2 === 1 && i === count - 1) {
-        wrap.classList.add('span-full');
-      }
-
-      const badge = document.createElement('span');
-      badge.className = 'slot-badge';
-      badge.textContent = String(i + 1);
-
-      const input = document.createElement('input');
-      input.type = 'text';
-      input.className = 'slot-input';
-      input.placeholder = `${i + 1}번 어린이 (한글 이름)`;
-      input.maxLength = 20;
-      input.lang = 'ko';
-      input.dataset.slotIndex = String(i);
-      if (existingValues[i]) input.value = existingValues[i];
-
-      // Guard Korean IME composition so Enter doesn't duplicate the final syllable
-      input.addEventListener('keydown', (e) => {
-        if (e.isComposing || e.keyCode === 229) return;
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          const allInputs = Array.from(el.slotsGrid.querySelectorAll('input'));
-          if (i < allInputs.length - 1) {
-            allInputs[i + 1].focus();
-          } else {
-            el.reservationForm.requestSubmit();
-          }
-        }
-      });
-
-      wrap.appendChild(badge);
-      wrap.appendChild(input);
-      el.slotsGrid.appendChild(wrap);
+    if (el.singleSlotBadge) {
+      el.singleSlotBadge.textContent = String(nextSlotNum);
     }
-
-    el.formCapacityLabel.textContent = `${count}명`;
-    el.bulkHelperHint.textContent = `설정 인원(${count}명) 단위로 자동 팀 분할 등록`;
-    if (state.inputMode === 'bulk') {
-      el.btnToggleInputMode.textContent = `🔢 ${count}칸 개별 입력`;
+    if (el.singleHelperHint) {
+      if (fillingCount > 0) {
+        el.singleHelperHint.textContent = `대기 ${state.queue.length}번째 팀 채우는 중 (${fillingCount}/${max}명) · Enter로 바로 등록`;
+      } else {
+        el.singleHelperHint.textContent = `1명씩 이름 입력 후 Enter · ${max}명씩 자동으로 팀이 묶입니다`;
+      }
+    }
+    if (el.bulkHelperHint) {
+      el.bulkHelperHint.textContent = `설정 인원(${max}명) 단위로 자동 팀 분할 등록`;
     }
   }
 
@@ -516,7 +487,7 @@
         <div class="empty-state">
           <div class="empty-icon">🎈</div>
           <div class="empty-title">예약 대기열이 비어 있어요</div>
-          <div class="empty-desc">위 입력창에 어린이 ${state.settings.maxPlayers}명의 한글 이름을 입력하고<br/>[+ 예약 대기열 등록]을 눌러 주세요.</div>
+          <div class="empty-desc">위 입력창에 어린이 이름을 1명씩 입력하고<br/>Enter 또는 [+ 예약 등록]을 눌러 주세요.</div>
         </div>
       `;
     } else {
@@ -623,6 +594,7 @@
     renderCurrentRiders();
     renderControls();
     renderQueue();
+    renderInputAreaMeta();
   }
 
   // Queue operations
@@ -633,9 +605,11 @@
     const max = state.settings.maxPlayers;
     let names = [];
 
-    if (state.inputMode === 'slots') {
-      const inputs = Array.from(el.slotsGrid.querySelectorAll('input'));
-      names = inputs.map((inp) => inp.value.trim()).filter(Boolean);
+    if (state.inputMode === 'single') {
+      names = el.singleNameInput.value
+        .split(/[\n,\/]+/)
+        .map((s) => s.trim())
+        .filter(Boolean);
     } else {
       names = el.bulkNamesInput.value
         .split(/[\n,\/]+/)
@@ -644,19 +618,22 @@
     }
 
     if (names.length === 0) {
-      showToast('예약자 이름을 1명 이상 입력해 주세요.');
+      showToast('예약자 이름을 입력해 주세요.');
       return;
     }
 
-    let addedTeams = 0;
-    for (let i = 0; i < names.length; i += max) {
-      const chunk = names.slice(i, i + max);
-      state.queue.push({
-        id: uid(),
-        names: chunk,
-        createdAt: Date.now()
-      });
-      addedTeams += 1;
+    // Fill the last non-full team up to maxPlayers, then create new teams automatically
+    for (const name of names) {
+      const lastGroup = state.queue.length > 0 ? state.queue[state.queue.length - 1] : null;
+      if (lastGroup && lastGroup.names.length < max) {
+        lastGroup.names.push(name);
+      } else {
+        state.queue.push({
+          id: uid(),
+          names: [name],
+          createdAt: Date.now()
+        });
+      }
     }
 
     clearInputForm();
@@ -664,25 +641,30 @@
     saveState();
     renderAll();
 
-    showToast(
-      addedTeams === 1
-        ? `${names.length}명 예약 팀이 등록되었습니다!`
-        : `총 ${names.length}명이 ${addedTeams}개 팀으로 등록되었습니다!`
-    );
+    const lastTeam = state.queue[state.queue.length - 1];
+    if (names.length === 1) {
+      showToast(`${names[0]} 등록 완료! (대기 ${state.queue.length}팀 · ${lastTeam.names.length}/${max}명)`);
+    } else {
+      showToast(`총 ${names.length}명이 대기열에 등록되었습니다!`);
+    }
 
-    // If Auto Loop is waiting for a newly registered team, start immediately
-    if (state.autoLoopActive && state.status === 'auto_idle' && state.queue.length > 0) {
+    // If Auto Loop is waiting for a team and the next team is ready (full), start automatically
+    if (
+      state.autoLoopActive &&
+      state.status === 'auto_idle' &&
+      state.queue.length > 0 &&
+      state.queue[0].names.length >= max
+    ) {
       beginNextAutoTeamFromAutoIdle();
     }
   }
 
   function clearInputForm() {
-    el.slotsGrid.querySelectorAll('input').forEach((inp) => { inp.value = ''; });
-    el.bulkNamesInput.value = '';
-    if (state.inputMode === 'slots') {
-      const first = el.slotsGrid.querySelector('input');
-      if (first) first.focus();
-    } else {
+    if (el.singleNameInput) el.singleNameInput.value = '';
+    if (el.bulkNamesInput) el.bulkNamesInput.value = '';
+    if (state.inputMode === 'single') {
+      if (el.singleNameInput) el.singleNameInput.focus();
+    } else if (el.bulkNamesInput) {
       el.bulkNamesInput.focus();
     }
   }
@@ -1130,7 +1112,7 @@
       state.remainingMs = state.settings.durationSec * 1000;
     }
     if (maxPlayersChanged) {
-      renderSlotInputs();
+      renderInputAreaMeta();
     }
 
     saveState();
@@ -1144,18 +1126,24 @@
     el.reservationForm.addEventListener('submit', registerFromForm);
     el.btnClearForm.addEventListener('click', clearInputForm);
 
+    // Guard Korean IME composition on Enter inside the single large name input
+    el.singleNameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && (e.isComposing || e.keyCode === 229)) {
+        e.preventDefault();
+      }
+    });
+
     el.btnToggleInputMode.addEventListener('click', () => {
-      state.inputMode = state.inputMode === 'slots' ? 'bulk' : 'slots';
-      el.slotInputsContainer.classList.toggle('hidden', state.inputMode !== 'slots');
+      state.inputMode = state.inputMode === 'single' ? 'bulk' : 'single';
+      el.singleInputContainer.classList.toggle('hidden', state.inputMode !== 'single');
       el.bulkInputContainer.classList.toggle('hidden', state.inputMode !== 'bulk');
-      el.btnToggleInputMode.textContent = state.inputMode === 'slots'
-        ? '⚡ 한 번에 입력'
-        : `🔢 ${state.settings.maxPlayers}칸 개별 입력`;
+      el.btnToggleInputMode.textContent = state.inputMode === 'single'
+        ? '⚡ 여러 명 한 번에'
+        : '👤 1명씩 크게 입력';
       if (state.inputMode === 'bulk') {
         el.bulkNamesInput.focus();
       } else {
-        const first = el.slotsGrid.querySelector('input');
-        if (first) first.focus();
+        el.singleNameInput.focus();
       }
     });
 
@@ -1326,7 +1314,7 @@
       if (state.status === 'idle') {
         state.remainingMs = state.settings.durationSec * 1000;
       }
-      renderSlotInputs();
+      renderInputAreaMeta();
       saveState();
       renderAll();
       openSettingsModal(false);
@@ -1376,7 +1364,6 @@
     if (state.settings.volume > 0) lastNonZeroVolume = state.settings.volume;
     syncSoundEngine();
     renderVolumeUI();
-    renderSlotInputs();
     bindEvents();
     renderAll();
   }
