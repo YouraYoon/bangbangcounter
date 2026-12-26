@@ -536,16 +536,25 @@
         actions.append(btnUp, btnDown, btnEdit, btnDel);
         head.append(label, actions);
 
-        const chips = document.createElement('div');
-        chips.className = 'member-chips';
-        group.names.forEach((name) => {
-          const chip = document.createElement('span');
-          chip.className = 'member-chip';
-          chip.textContent = name;
-          chips.appendChild(chip);
+        const rows = document.createElement('div');
+        rows.className = 'member-rows';
+        group.names.forEach((name, memberIdx) => {
+          const row = document.createElement('div');
+          row.className = 'member-row-item';
+
+          const num = document.createElement('span');
+          num.className = 'member-row-num';
+          num.textContent = String(memberIdx + 1);
+
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'member-row-name';
+          nameSpan.textContent = name;
+
+          row.append(num, nameSpan);
+          rows.appendChild(row);
         });
 
-        item.append(head, chips);
+        item.append(head, rows);
         el.queueList.appendChild(item);
       });
     }
