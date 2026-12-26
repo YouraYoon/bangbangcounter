@@ -7,9 +7,10 @@
 
   const DEFAULT_SETTINGS = {
     durationSec: 300,       // 5분
-    maxPlayers: 5,          // 5명
+    maxPlayers: 1,          // 기본 1명씩 탑승 (관리자 설정에서 변경 가능)
     soundStyle: 'custom_mp3', // 첨부 알림 음원 기본
     migratedAlarmMp3: true,
+    migratedDefaultOnePlayer: true,
     voice: '',
     volume: 1.0,
     rate: 1.0,
@@ -220,6 +221,10 @@
           state.settings.soundStyle = 'custom_mp3';
           state.settings.migratedAlarmMp3 = true;
         }
+        if (!parsed.settings.migratedDefaultOnePlayer) {
+          state.settings.maxPlayers = 1;
+          state.settings.migratedDefaultOnePlayer = true;
+        }
       }
       if (typeof parsed.roundNumber === 'number' && parsed.roundNumber >= 1) {
         state.roundNumber = parsed.roundNumber;
@@ -304,17 +309,21 @@
     const nextSlotNum = fillingCount + 1;
 
     if (el.singleSlotBadge) {
-      el.singleSlotBadge.textContent = String(nextSlotNum);
+      el.singleSlotBadge.textContent = max === 1 ? '👤' : String(nextSlotNum);
     }
     if (el.singleHelperHint) {
-      if (fillingCount > 0) {
+      if (max === 1) {
+        el.singleHelperHint.textContent = '1명씩 이름 입력 후 Enter로 바로 등록 (인원 변경은 관리자 설정)';
+      } else if (fillingCount > 0) {
         el.singleHelperHint.textContent = `대기 ${state.queue.length}번째 팀 채우는 중 (${fillingCount}/${max}명) · Enter로 바로 등록`;
       } else {
         el.singleHelperHint.textContent = `1명씩 이름 입력 후 Enter · ${max}명씩 자동으로 팀이 묶입니다`;
       }
     }
     if (el.bulkHelperHint) {
-      el.bulkHelperHint.textContent = `설정 인원(${max}명) 단위로 자동 팀 분할 등록`;
+      el.bulkHelperHint.textContent = max === 1
+        ? '쉼표/줄바꿈으로 입력하면 1명씩 순서대로 대기열 등록'
+        : `설정 인원(${max}명) 단위로 자동 팀 분할 등록`;
     }
   }
 
@@ -328,6 +337,7 @@
     const cols = displaySlots <= 5 ? displaySlots : 5;
     el.currentRidersGrid.style.gridTemplateColumns = `repeat(${Math.max(1, cols)}, minmax(0, 1fr))`;
     el.currentRidersGrid.classList.toggle('compact', displaySlots > 5);
+    el.currentRidersGrid.classList.toggle('single-rider', displaySlots === 1);
     el.currentRidersGrid.innerHTML = '';
 
     for (let i = 0; i < displaySlots; i += 1) {
@@ -467,9 +477,12 @@
       && !state.autoLoopActive;
 
     if (state.queue.length > 0) {
-      el.nextUpQueueCount.textContent = `대기 ${state.queue.length}팀 (${state.queue.reduce((s, g) => s + g.names.length, 0)}명)`;
+      const totalWaiting = state.queue.reduce((s, g) => s + g.names.length, 0);
+      el.nextUpQueueCount.textContent = state.settings.maxPlayers === 1
+        ? `대기 ${totalWaiting}명`
+        : `대기 ${state.queue.length}팀 (${totalWaiting}명)`;
     } else {
-      el.nextUpQueueCount.textContent = '대기 0팀';
+      el.nextUpQueueCount.textContent = state.settings.maxPlayers === 1 ? '대기 0명' : '대기 0팀';
     }
   }
 
@@ -496,9 +509,11 @@
 
         const label = document.createElement('div');
         label.className = 'queue-item-label';
+        const showCount = state.settings.maxPlayers > 1 || group.names.length > 1;
+        const countSuffix = showCount ? ` (${group.names.length}명)` : '';
         label.textContent = idx === 0
-          ? `⭐ 다음 순서 (${group.names.length}명)`
-          : `대기 ${idx + 1}번째 (${group.names.length}명)`;
+          ? `⭐ 다음 순서${countSuffix}`
+          : `대기 ${idx + 1}번째${countSuffix}`;
 
         const actions = document.createElement('div');
         actions.className = 'queue-item-actions';
@@ -648,7 +663,11 @@
 
     const lastTeam = state.queue[state.queue.length - 1];
     if (names.length === 1) {
-      showToast(`${names[0]} 등록 완료! (대기 ${state.queue.length}팀 · ${lastTeam.names.length}/${max}명)`);
+      showToast(
+        max === 1
+          ? `${names[0]} 예약 등록 완료! (대기 ${state.queue.length}번째)`
+          : `${names[0]} 등록 완료! (대기 ${state.queue.length}팀 · ${lastTeam.names.length}/${max}명)`
+      );
     } else {
       showToast(`총 ${names.length}명이 대기열에 등록되었습니다!`);
     }
@@ -1093,7 +1112,7 @@
 
   function applySettingsFromModal() {
     const durationSec = getModalDurationSeconds();
-    const maxPlayers = Math.max(1, Math.min(20, parseInt(el.settingMaxPlayers.value, 10) || 5));
+    const maxPlayers = Math.max(1, Math.min(20, parseInt(el.settingMaxPlayers.value, 10) || 1));
 
     const durationChanged = state.settings.durationSec !== durationSec;
     const maxPlayersChanged = state.settings.maxPlayers !== maxPlayers;
@@ -1103,6 +1122,7 @@
       maxPlayers,
       soundStyle: el.settingSoundStyle.value || 'custom_mp3',
       migratedAlarmMp3: true,
+      migratedDefaultOnePlayer: true,
       voice: el.settingVoice.value || '',
       volume: Number.isFinite(parseFloat(el.settingVolume.value)) ? parseFloat(el.settingVolume.value) : 1.0,
       rate: parseFloat(el.settingRate.value) || 1.0,
@@ -1256,11 +1276,11 @@
     });
 
     el.btnPlayersMinus.addEventListener('click', () => {
-      const cur = parseInt(el.settingMaxPlayers.value, 10) || 5;
+      const cur = parseInt(el.settingMaxPlayers.value, 10) || 1;
       el.settingMaxPlayers.value = String(Math.max(1, cur - 1));
     });
     el.btnPlayersPlus.addEventListener('click', () => {
-      const cur = parseInt(el.settingMaxPlayers.value, 10) || 5;
+      const cur = parseInt(el.settingMaxPlayers.value, 10) || 1;
       el.settingMaxPlayers.value = String(Math.min(20, cur + 1));
     });
 
@@ -1323,7 +1343,7 @@
       saveState();
       renderAll();
       openSettingsModal(false);
-      showToast('기본 설정(5명 · 5분 · 기본 알림 멜로디)으로 복원되었습니다.');
+      showToast('기본 설정(1명 · 5분 · 기본 알림 멜로디)으로 복원되었습니다.');
     });
 
     el.btnSaveSettings.addEventListener('click', applySettingsFromModal);

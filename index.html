@@ -28,7 +28,7 @@
           <div class="brand-title-row">
             <h1 class="brand-title">꿈꾸는 방방이</h1>
             <span class="rule-pill-btn" style="cursor: default;">
-              <span id="headerRuleSummary">5명 · 5분</span>
+              <span id="headerRuleSummary">1명 · 5분</span>
             </span>
           </div>
           <div class="brand-subtitle">어린이 트램플린 자동 교대 &amp; 한글 음성 호명</div>
@@ -103,7 +103,7 @@
             <div class="section-label">
               🎪 현재 방방이 탑승 어린이
             </div>
-            <div class="section-label" id="currentCountLabel" style="color: var(--primary-dark);">0 / 5명</div>
+            <div class="section-label" id="currentCountLabel" style="color: var(--primary-dark);">0 / 1명</div>
           </div>
           <div class="riders-grid" id="currentRidersGrid"></div>
         </div>
@@ -183,7 +183,7 @@
                   lang="ko"
                 />
               </div>
-              <div class="helper-hint" id="singleHelperHint">1명씩 이름 입력 후 Enter · 5명씩 자동으로 팀이 묶입니다</div>
+              <div class="helper-hint" id="singleHelperHint">1명씩 이름 입력 후 Enter로 바로 등록</div>
             </div>
 
             <!-- Bulk Paste Mode -->
@@ -191,9 +191,9 @@
               <textarea
                 id="bulkNamesInput"
                 class="bulk-input-area"
-                placeholder="쉼표(,) 또는 줄바꿈으로 한글 이름을 입력하세요.&#10;예: 김민준, 이서연, 박도윤, 최하윤, 정시우&#10;(설정한 정원보다 많으면 자동으로 여러 팀으로 분할 등록됩니다)"
+                placeholder="쉼표(,) 또는 줄바꿈으로 한글 이름을 입력하세요.&#10;예: 김민준, 이서연, 박도윤, 최하윤, 정시우&#10;(설정한 탑승 인원 단위로 대기열에 자동 등록됩니다)"
               ></textarea>
-              <div class="helper-hint" id="bulkHelperHint">설정 인원(5명) 단위로 자동 팀 분할 등록</div>
+              <div class="helper-hint" id="bulkHelperHint">설정 인원(1명) 단위로 자동 등록</div>
             </div>
 
             <div class="form-actions">
@@ -242,9 +242,10 @@
         <div class="setting-group">
           <span class="setting-label">빠른 인원 프리셋</span>
           <div class="preset-row">
+            <button class="preset-btn player-preset" type="button" data-players="1">1명 (기본)</button>
+            <button class="preset-btn player-preset" type="button" data-players="2">2명</button>
             <button class="preset-btn player-preset" type="button" data-players="3">3명</button>
-            <button class="preset-btn player-preset" type="button" data-players="5">5명 (기본)</button>
-            <button class="preset-btn player-preset" type="button" data-players="6">6명</button>
+            <button class="preset-btn player-preset" type="button" data-players="5">5명</button>
             <button class="preset-btn player-preset" type="button" data-players="8">8명</button>
             <button class="preset-btn player-preset" type="button" data-players="10">10명</button>
           </div>
